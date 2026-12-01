@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For You ♥</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      background-color: #ffd6e0;
+      background-image:
+        radial-gradient(#ffacc5 2px, transparent 2px),
+        radial-gradient(#ffacc5 2px, #ffd6e0 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      text-align: center;
+      position: fixed;
+      inset: 0;
+      user-select: none;
+    }
+
+    /* Sunburst Background (Hidden until YES) */
+    .sunburst {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 220vmax;
+      height: 220vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.45) 0deg 15deg,
+        rgba(255, 194, 209, 0.15) 15deg 30deg
+      );
+      animation: spinRays 10s linear infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    body.celebrate .sunburst {
+      display: block;
+    }
+    @keyframes spinRays {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* White Shockwave Flash */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2000;
+    }
+    .flash-active {
+      animation: shockwaveFlash 0.85s ease-out forwards;
+    }
+    @keyframes shockwaveFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Pixel Sun */
+    .sun {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      background: #ffd166;
+      box-shadow:
+        0 0 0 4px #ffb703,
+        0 -8px 0 -2px #ffd166,
+        0 8px 0 -2px #ffd166,
+        -8px 0 0 -2px #ffd166,
+        8px 0 0 -2px #ffd166;
+      animation: sunPulse 1.5s steps(2) infinite alternate;
+      z-index: 1;
+      pointer-events: none;
+    }
+    @keyframes sunPulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.08); }
+    }
+
+    /* Pixel Clouds */
+    .cloud {
+      position: fixed;
+      background: #ffffff;
+      box-shadow:
+        0 -6px 0 0 #ffffff,
+        6px 0 0 0 #ffffff,
+        -6px 0 0 0 #ffffff,
+        0 6px 0 0 #f0e6ef;
+      width: 38px;
+      height: 12px;
+      opacity: 0.9;
+      animation: drift linear infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+    @keyframes drift {
+      from { transform: translateX(-100px); }
+      to { transform: translateX(110vw); }
+    }
+
+    /* Flying Butterflies & Birds */
+    .flyer {
+      position: fixed;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 6;
+      animation: flyAcross linear infinite;
+    }
+    @keyframes flyAcross {
+      0% { transform: translateX(-40px) translateY(0px); }
+      25% { transform: translateX(28vw) translateY(-12px); }
+      50% { transform: translateX(55vw) translateY(6px); }
+      75% { transform: translateX(82vw) translateY(-10px); }
+      100% { transform: translateX(110vw) translateY(0px); }
+    }
+
+    /* Floating Background Hearts */
+    .bg-heart {
+      position: fixed;
+      color: #ff8fa3;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 2;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.8); opacity: 0; }
+      20% { opacity: 0.65; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Pixel Ground & Grass */
+    .ground {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      background: #70e000;
+      border-top: 6px solid #38b000;
+      box-shadow: inset 0 -16px 0 #9ef01a;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Pixel Flowers */
+    .garden {
+      position: fixed;
+      bottom: 38px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 6px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .pixel-flower {
+      animation: pixelSway 1.2s steps(2) infinite alternate;
+      transform-origin: bottom center;
+    }
+    @keyframes pixelSway {
+      0% { transform: rotate(-4deg); }
+      100% { transform: rotate(4deg); }
+    }
+
+    /* Retro RPG Dialog Card - Mobile Safe Sizing */
+    .card {
+      background: #fff8f0;
+      border: 5px solid #4a1525;
+      box-shadow:
+        inset -4px -4px 0px #f4d5e0,
+        inset 4px 4px 0px #ffffff,
+        8px 8px 0px rgba(74, 21, 37, 0.35);
+      padding: 16px 14px;
+      width: min(92vw, 440px);
+      max-height: 84dvh;
+      overflow-y: auto;
+      z-index: 10;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8px;
+      color: #c9184a;
+      margin-bottom: 10px;
+      border-bottom: 3px dashed #ffb3c1;
+      padding-bottom: 6px;
+      gap: 6px;
+    }
+
+    /* PIN Lock Screen */
+    #pinScreen {
+      display: block;
+    }
+    .pin-title {
+      font-size: 0.85rem;
+      color: #c9184a;
+      margin: 6px 0 8px;
+      line-height: 1.5;
+      text-shadow: 2px 2px 0 #ffc2d1;
+    }
+    .pin-hint {
+      font-size: 0.55rem;
+      color: #800f2f;
+      margin-bottom: 12px;
+    }
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pin-box {
+      width: 38px;
+      height: 44px;
+      background: #ffe5ec;
+      border: 3px solid #4a1525;
+      box-shadow: inset 2px 2px 0 #ffb3c1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: #c9184a;
+    }
+    .pin-error {
+      font-size: 0.55rem;
+      color: #d90429;
+      min-height: 14px;
+      margin-bottom: 8px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 240px;
+      margin: 0 auto 4px;
+    }
+    .key-btn {
+      font-family: 'Press Start 2P', monospace;
+      background: #fff0f3;
+      color: #4a1525;
+      border: 3px solid #4a1525;
+      box-shadow: inset -3px -3px 0 #ffc2d1, inset 3px 3px 0 #ffffff, 3px 3px 0 #4a1525;
+      padding: 12px 0;
+      font-size: 0.78rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .key-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .key-btn.clear {
+      background: #dee2e6;
+      box-shadow: inset -3px -3px 0 #adb5bd, inset 3px 3px 0 #ffffff, 3px 3px 0 #4a1525;
+      font-size: 0.6rem;
+    }
+    .key-btn.enter {
+      background: #ff4d6d;
+      color: #fff;
+      box-shadow: inset -3px -3px 0 #a4133c, inset 3px 3px 0 #ff8fa3, 3px 3px 0 #4a1525;
+      font-size: 0.6rem;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+    .shake {
+      animation: shakeCard 0.3s steps(2);
+    }
+
+    /* Main Ask Screen */
+    #mainContent {
+      display: none;
+    }
+
+    /* 4 Pixel Animals Row */
+    .animals {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 4px 0 10px;
+    }
+    .animal {
+      width: 42px;
+      height: 42px;
+      animation: pixelHop 0.7s steps(2) infinite;
+    }
+    .animal:nth-child(2) { animation-delay: 0.18s; }
+    .animal:nth-child(3) { animation-delay: 0.36s; }
+    .animal:nth-child(4) { animation-delay: 0.54s; }
+
+    @keyframes pixelHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h1 {
+      color: #c9184a;
+      font-size: 1.2rem;
+      line-height: 1.4;
+      margin: 6px 0 12px;
+      text-shadow: 2px 2px 0px #ffc2d1;
+    }
+
+    /* High-Contrast Scannable Spotify Code Container */
+    .spotify-box {
+      background: #ffffff;
+      border: 4px solid #4a1525;
+      box-shadow: inset -3px -3px 0 #ffc2d1, inset 3px 3px 0 #ffffff, 3px 3px 0 #4a1525;
+      padding: 10px 10px;
+      margin: 0 auto 12px;
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spotify-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      shape-rendering: geometricPrecision;
+    }
+
+    #subtext {
+      font-size: 0.56rem;
+      color: #800f2f;
+      min-height: 16px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      position: relative;
+    }
+
+    button.action-btn {
+      font-family: 'Press Start 2P', monospace;
+      border: 4px solid #2b0912;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: #fff;
+      box-shadow: inset -3px -3px 0 #a4133c, inset 3px 3px 0 #ff8fa3, 3px 3px 0 #2b0912;
+      position: relative;
+      z-index: 25;
+      transition: transform 0.12s steps(2);
+    }
+
+    #noPlaceholder {
+      display: none;
+      width: 72px;
+      height: 44px;
+    }
+
+    #noBtn {
+      background: #dee2e6;
+      color: #212529;
+      box-shadow: inset -3px -3px 0 #adb5bd, inset 3px 3px 0 #ffffff, 3px 3px 0 #2b0912;
+      position: relative;
+      z-index: 999;
+      white-space: nowrap;
+      max-width: 70vw;
+      transition: left 0.14s ease-out, top 0.14s ease-out, transform 0.12s steps(2);
+    }
+
+    /* EXAGGERATED MEGA CELEBRATION MODE */
+    body.celebrate {
+      animation: discoSky 0.45s steps(2) infinite;
+    }
+    @keyframes discoSky {
+      0% { background-color: #ffccd5; }
+      25% { background-color: #fff0f3; }
+      50% { background-color: #ffe5ec; }
+      75% { background-color: #ffc2d1; }
+      100% { background-color: #ffb3c1; }
+    }
+
+    .celebrate .card {
+      border-color: #ff006e;
+      box-shadow:
+        inset -4px -4px 0px #ffccd5,
+        inset 4px 4px 0px #ffffff,
+        0 0 24px rgba(255, 0, 110, 0.65),
+        8px 8px 0px #4a1525;
+      animation: megaCardBounce 0.35s steps(2) infinite;
+    }
+    @keyframes megaCardBounce {
+      0%, 100% { top: 0px; }
+      50% { top: -8px; }
+    }
+
+    .celebrate .animal {
+      animation: hyperJump 0.25s steps(2) infinite;
+    }
+    @keyframes hyperJump {
+      0%, 100% { transform: translateY(0) scale(1.18) rotate(-5deg); }
+      50% { transform: translateY(-16px) scale(1.18) rotate(5deg); }
+    }
+
+    #victoryScreen {
+      display: none;
+    }
+    .victory-banner {
+      background: #ff006e;
+      color: #fff;
+      border: 3px solid #2b0912;
+      padding: 6px 8px;
+      font-size: 0.6rem;
+      margin-bottom: 10px;
+      animation: bannerBlink 0.4s steps(2) infinite;
+    }
+    @keyframes bannerBlink {
+      0%, 100% { background: #ff006e; color: #fff; }
+      50% { background: #ffd166; color: #2b0912; }
+    }
+
+    .victory-title {
+      font-size: 1rem;
+      color: #d90429;
+      line-height: 1.5;
+      text-shadow: 2px 2px 0 #ffd166;
+      margin-bottom: 10px;
+    }
+    .victory-sub {
+      font-size: 0.58rem;
+      color: #590d22;
+      line-height: 1.7;
+    }
+
+    /* Pixel Particles & Falling Celebration Rain */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1500;
+      animation: particleFly 1.4s steps(8) forwards;
+    }
+    @keyframes particleFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0; }
+    }
+
+    .rain-item {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 1200;
+      animation: rainFall linear forwards;
+    }
+    @keyframes rainFall {
+      to { transform: translateY(110dvh) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flash-overlay" id="flashOverlay"></div>
+  <div class="sunburst"></div>
+  <div class="sun"></div>
+
+  <!-- Floating Pixel Clouds -->
+  <div class="cloud" style="top: 8%; animation-duration: 24s;"></div>
+  <div class="cloud" style="top: 18%; animation-duration: 32s; animation-delay: -10s;"></div>
+  <div class="cloud" style="top: 13%; animation-duration: 28s; animation-delay: -18s;"></div>
+
+  <!-- Flying Pixel Butterflies & Birds -->
+  <div class="flyer" style="top: 22%; animation-duration: 16s;">🦋</div>
+  <div class="flyer" style="top: 32%; animation-duration: 21s; animation-delay: -7s;">🐦</div>
+  <div class="flyer" style="top: 16%; animation-duration: 19s; animation-delay: -12s;">🐝</div>
+
+  <!-- Main RPG Dialog Box -->
+  <div class="card" id="card">
+    <div class="top-bar">
+      <span id="questLabel">LOCKED HEART</span>
+      <span id="dodgeCounter">PIN: ****</span>
+    </div>
+
+    <!-- PIN LOCK SCREEN -->
+    <div id="pinScreen">
+      <div class="animals" style="margin-bottom: 8px;">
+        <svg class="animal" viewBox="0 0 16 16">
+          <rect x="4" y="1" width="2" height="5" fill="#fff"/>
+          <rect x="10" y="1" width="2" height="5" fill="#fff"/>
+          <rect x="5" y="2" width="1" height="3" fill="#ff8fa3"/>
+          <rect x="10" y="2" width="1" height="3" fill="#ff8fa3"/>
+          <rect x="3" y="6" width="10" height="8" fill="#fff"/>
+          <rect x="2" y="8" width="12" height="5" fill="#fff"/>
+          <rect x="5" y="9" width="1" height="2" fill="#2b0912"/>
+          <rect x="10" y="9" width="1" height="2" fill="#2b0912"/>
+          <rect x="4" y="11" width="2" height="1" fill="#ff758f"/>
+          <rect x="10" y="11" width="2" height="1" fill="#ff758f"/>
+          <rect x="7" y="11" width="2" height="1" fill="#ff4d6d"/>
+        </svg>
+      </div>
+      <div class="pin-title">ENTER SECRET PIN</div>
+      <div class="pin-hint">4-DIGIT CODE TO UNLOCK ♥</div>
+
+      <div class="pin-display">
+        <div class="pin-box" id="d0"></div>
+        <div class="pin-box" id="d1"></div>
+        <div class="pin-box" id="d2"></div>
+        <div class="pin-box" id="d3"></div>
+      </div>
+
+      <div class="pin-error" id="pinError"></div>
+
+      <div class="keypad">
+        <button class="key-btn" type="button" onclick="pressDigit('1')">1</button>
+        <button class="key-btn" type="button" onclick="pressDigit('2')">2</button>
+        <button class="key-btn" type="button" onclick="pressDigit('3')">3</button>
+        <button class="key-btn" type="button" onclick="pressDigit('4')">4</button>
+        <button class="key-btn" type="button" onclick="pressDigit('5')">5</button>
+        <button class="key-btn" type="button" onclick="pressDigit('6')">6</button>
+        <button class="key-btn" type="button" onclick="pressDigit('7')">7</button>
+        <button class="key-btn" type="button" onclick="pressDigit('8')">8</button>
+        <button class="key-btn" type="button" onclick="pressDigit('9')">9</button>
+        <button class="key-btn clear" type="button" onclick="clearPin()">CLR</button>
+        <button class="key-btn" type="button" onclick="pressDigit('0')">0</button>
+        <button class="key-btn enter" type="button" onclick="checkPin()">OK</button>
+      </div>
+    </div>
+
+    <!-- MAIN PROPOSAL CONTENT -->
+    <div id="mainContent">
+      <div class="animals">
+        <!-- Pixel Bunny -->
+        <svg class="animal" viewBox="0 0 16 16">
+          <rect x="4" y="1" width="2" height="5" fill="#fff"/>
+          <rect x="10" y="1" width="2" height="5" fill="#fff"/>
+          <rect x="5" y="2" width="1" height="3" fill="#ff8fa3"/>
+          <rect x="10" y="2" width="1" height="3" fill="#ff8fa3"/>
+          <rect x="3" y="6" width="10" height="8" fill="#fff"/>
+          <rect x="2" y="8" width="12" height="5" fill="#fff"/>
+          <rect x="5" y="9" width="1" height="2" fill="#2b0912"/>
+          <rect x="10" y="9" width="1" height="2" fill="#2b0912"/>
+          <rect x="4" y="11" width="2" height="1" fill="#ff758f"/>
+          <rect x="10" y="11" width="2" height="1" fill="#ff758f"/>
+          <rect x="7" y="11" width="2" height="1" fill="#ff4d6d"/>
+        </svg>
+
+        <!-- Pixel Cat -->
+        <svg class="animal" viewBox="0 0 16 16">
+          <rect x="3" y="3" width="2" height="3" fill="#ffb703"/>
+          <rect x="11" y="3" width="2" height="3" fill="#ffb703"/>
+          <rect x="3" y="6" width="10" height="8" fill="#ffb703"/>
+          <rect x="2" y="8" width="12" height="5" fill="#ffb703"/>
+          <rect x="5" y="9" width="1" height="2" fill="#2b0912"/>
+          <rect x="10" y="9" width="1" height="2" fill="#2b0912"/>
+          <rect x="7" y="11" width="2" height="1" fill="#ff4d6d"/>
+          <rect x="1" y="10" width="2" height="1" fill="#fb8500"/>
+          <rect x="13" y="10" width="2" height="1" fill="#fb8500"/>
+        </svg>
+
+        <!-- Pixel Bear -->
+        <svg class="animal" viewBox="0 0 16 16">
+          <rect x="2" y="4" width="3" height="3" fill="#b07d62"/>
+          <rect x="11" y="4" width="3" height="3" fill="#b07d62"/>
+          <rect x="3" y="6" width="10" height="8" fill="#b07d62"/>
+          <rect x="2" y="8" width="12" height="5" fill="#b07d62"/>
+          <rect x="6" y="10" width="4" height="3" fill="#ede0d4"/>
+          <rect x="5" y="8" width="1" height="2" fill="#2b0912"/>
+          <rect x="10" y="8" width="1" height="2" fill="#2b0912"/>
+          <rect x="7" y="10" width="2" height="1" fill="#4a1525"/>
+        </svg>
+
+        <!-- Pixel Frog -->
+        <svg class="animal" viewBox="0 0 16 16">
+          <rect x="3" y="4" width="3" height="3" fill="#70e000"/>
+          <rect x="10" y="4" width="3" height="3" fill="#70e000"/>
+          <rect x="4" y="5" width="1" height="1" fill="#2b0912"/>
+          <rect x="11" y="5" width="1" height="1" fill="#2b0912"/>
+          <rect x="2" y="7" width="12" height="7" fill="#70e000"/>
+          <rect x="3" y="10" width="2" height="1" fill="#ff758f"/>
+          <rect x="11" y="10" width="2" height="1" fill="#ff758f"/>
+          <rect x="6" y="11" width="4" height="1" fill="#2b0912"/>
+        </svg>
+      </div>
+
+      <div id="askScreen">
+        <h1 id="question">will you</h1>
+
+        <!-- Exact Spotify Code for "Be My Baby" - The Ronettes (spotify:track:2G2YzndIA6jeWFPBXhUjh5) -->
+        <div class="spotify-box">
+          <svg viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spotify Code">
+            <!-- Quiet Zone Background -->
+            <rect width="400" height="100" fill="#ffffff"/>
+            <!-- Spotify Emblem (Left) -->
+            <circle cx="52" cy="50" r="30" fill="#000000"/>
+            <path d="M 35 41 Q 53 35 71 43" stroke="#ffffff" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+            <path d="M 38 51 Q 53 46 68 53" stroke="#ffffff" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+            <path d="M 41 60 Q 53 56 64 62" stroke="#ffffff" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+            <!-- 23 Encoded Spotify Bars for Be My Baby (track 2G2YzndIA6jeWFPBXhUjh5) -->
+            <rect x="98" y="44" width="6.5" height="12" rx="3.25" fill="#000000"/>
+            <rect x="110" y="32" width="6.5" height="36" rx="3.25" fill="#000000"/>
+            <rect x="122" y="22" width="6.5" height="56" rx="3.25" fill="#000000"/>
+            <rect x="134" y="44" width="6.5" height="12" rx="3.25" fill="#000000"/>
+            <rect x="146" y="44" width="6.5" height="12" rx="3.25" fill="#000000"/>
+            <rect x="158" y="32" width="6.5" height="36" rx="3.25" fill="#000000"/>
+            <rect x="170" y="22" width="6.5" height="56" rx="3.25" fill="#000000"/>
+            <rect x="182" y="32" width="6.5" height="36" rx="3.25" fill="#000000"/>
+            <rect x="194" y="38" width="6.5" height="24" rx="3.25" fill="#000000"/>
+            <rect x="206" y="44" width="6.5" height="12" rx="3.25" fill="#000000"/>
+            <rect x="218" y="16" width="6.5" height="68" rx="3.25" fill="#000000"/>
+            <rect x="230" y="32" width="6.5" height="36" rx="3.25" fill="#000000"/>
+            <rect x="242" y="27" width="6.5" height="46" rx="3.25" fill="#000000"/>
+            <rect x="254" y="38" width="6.5" height="24" rx="3.25" fill="#000000"/>
+            <rect x="266" y="32" width="6.5" height="36" rx="3.25" fill="#000000"/>
+            <rect x="278" y="22" width="6.5" height="56" rx="3.25" fill="#000000"/>
+            <rect x="290" y="27" width="6.5" height="46" rx="3.25" fill="#000000"/>
+            <rect x="302" y="38" width="6.5" height="24" rx="3.25" fill="#000000"/>
+            <rect x="314" y="32" width="6.5" height="36" rx="3.25" fill="#000000"/>
+            <rect x="326" y="22" width="6.5" height="56" rx="3.25" fill="#000000"/>
+            <rect x="338" y="38" width="6.5" height="24" rx="3.25" fill="#000000"/>
+            <rect x="350" y="22" width="6.5" height="56" rx="3.25" fill="#000000"/>
+            <rect x="362" y="44" width="6.5" height="12" rx="3.25" fill="#000000"/>
+          </svg>
+        </div>
+
+        <div id="subtext">Choose wisely...</div>
+        <div class="buttons" id="btnGroup">
+          <button id="yesBtn" class="action-btn" type="button">YES ♥</button>
+          <div id="noPlaceholder"></div>
+          <button id="noBtn" class="action-btn" type="button">NO</button>
+        </div>
+      </div>
+
+      <div id="victoryScreen">
+        <div class="victory-banner">★ ULTIMATE LOVE UNLOCKED ★</div>
+        <div class="victory-title">SHE SAID YES!!<br>BEST DAY EVER!!</div>
+        <div class="victory-sub">
+          ♥ HAPPINESS: INFINITE ♥<br>
+          SOULMATES FOREVER UNLOCKED!<br>
+          (Took <span id="finalDodges">0</span> tries to catch Yes!)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pixel Flower Garden & Grass -->
+  <div class="garden" id="garden"></div>
+  <div class="ground"></div>
+
+  <script>
+    const SECRET_PIN = "1710";
+    let enteredPin = "";
+
+    const card = document.getElementById("card");
+    const pinScreen = document.getElementById("pinScreen");
+    const mainContent = document.getElementById("mainContent");
+    const pinError = document.getElementById("pinError");
+    const questLabel = document.getElementById("questLabel");
+    const dodgeCounter = document.getElementById("dodgeCounter");
+
+    function updatePinBoxes() {
+      for (let i = 0; i < 4; i++) {
+        const box = document.getElementById("d" + i);
+        box.textContent = enteredPin[i] ? "♥" : "";
+      }
+    }
+
+    function pressDigit(num) {
+      if (enteredPin.length < 4) {
+        enteredPin += num;
+        pinError.textContent = "";
+        updatePinBoxes();
+        if (enteredPin.length === 4) {
+          setTimeout(checkPin, 180);
+        }
+      }
+    }
+
+    function clearPin() {
+      enteredPin = "";
+      pinError.textContent = "";
+      updatePinBoxes();
+    }
+
+    function checkPin() {
+      if (enteredPin === SECRET_PIN) {
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 24);
+        pinScreen.style.display = "none";
+        mainContent.style.display = "block";
+        questLabel.textContent = "LVL 99 LOVE QUEST";
+        dodgeCounter.textContent = "DODGES: 0";
+      } else {
+        pinError.textContent = "WRONG PIN! TRY AGAIN";
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        enteredPin = "";
+        updatePinBoxes();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (pinScreen.style.display !== "none") {
+        if (e.key >= "0" && e.key <= "9") pressDigit(e.key);
+        if (e.key === "Backspace") {
+          enteredPin = enteredPin.slice(0, -1);
+          updatePinBoxes();
+        }
+        if (e.key === "Enter") checkPin();
+      }
+    });
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const noPlaceholder = document.getElementById("noPlaceholder");
+    const subtext = document.getElementById("subtext");
+    const askScreen = document.getElementById("askScreen");
+    const victoryScreen = document.getElementById("victoryScreen");
+    const finalDodges = document.getElementById("finalDodges");
+    const garden = document.getElementById("garden");
+    const flashOverlay = document.getElementById("flashOverlay");
+
+    let dodges = 0;
+    let yesScale = 1;
+    let escaped = false;
+
+    const funnyTexts = [
+      "NO", "NOPE!", "MISS!", "TOO SLOW!", "NICE TRY!",
+      "ERROR 404", "CANT CATCH", "WRONG ONE", "TRY YES ->",
+      "IM TINY!", "STRETCHY!", "SPINNING!", "ALMOST!", "NEVER!"
+    ];
+
+    const subMessages = [
+      "The animals are watching...",
+      "Oops! That button is slippery!",
+      "Are you sure your screen isn't broken?",
+      "Look how big the YES button is getting!",
+      "Resistance is futile ♥",
+      "The pixel frog says click YES!",
+      "You're really determined huh?!"
+    ];
+
+    // Build Pixel Flowers
+    const petalColors = ["#ff4d6d", "#ffbe0b", "#fb5607", "#ff006e", "#8338ec"];
+    const flowerCount = window.innerWidth < 480 ? 7 : 12;
+    for (let i = 0; i < flowerCount; i++) {
+      const color = petalColors[i % petalColors.length];
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "pixel-flower");
+      svg.setAttribute("width", "28");
+      svg.setAttribute("height", "38");
+      svg.setAttribute("viewBox", "0 0 12 16");
+      svg.style.animationDelay = `${(i % 4) * 0.25}s`;
+      svg.innerHTML = `
+        <rect x="5" y="7" width="2" height="9" fill="#38b000"/>
+        <rect x="3" y="10" width="2" height="2" fill="#70e000"/>
+        <rect x="7" y="11" width="2" height="2" fill="#70e000"/>
+        <rect x="4" y="1" width="4" height="2" fill="${color}"/>
+        <rect x="4" y="5" width="4" height="2" fill="${color}"/>
+        <rect x="2" y="3" width="2" height="2" fill="${color}"/>
+        <rect x="8" y="3" width="2" height="2" fill="${color}"/>
+        <rect x="4" y="3" width="4" height="2" fill="#ffd166"/>
+      `;
+      garden.appendChild(svg);
+    }
+
+    // Spawn floating background hearts
+    setInterval(() => {
+      const h = document.createElement("div");
+      h.className = "bg-heart";
+      h.textContent = "♥";
+      h.style.left = Math.random() * 94 + "vw";
+      h.style.fontSize = (12 + Math.random() * 10) + "px";
+      h.style.animationDuration = (5 + Math.random() * 4) + "s";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 9000);
+    }, 900);
+
+    function spawnBurst(x, y, count = 12) {
+      const icons = ["♥", "★", "✦", "♦", "✿"];
+      const colors = ["#ff4d6d", "#ffb703", "#ff006e", "#ff758f", "#38b000", "#8338ec"];
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      const safeX = Math.max(20, Math.min(vw - 20, x));
+      const safeY = Math.max(20, Math.min(vh - 20, y));
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "particle";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.color = colors[Math.floor(Math.random() * colors.length)];
+        el.style.left = safeX + "px";
+        el.style.top = safeY + "px";
+        el.style.fontSize = (12 + Math.random() * 14) + "px";
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 35 + Math.random() * 95;
+        el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }
+    }
+
+    function spawnCelebrationRain() {
+      const items = ["♥", "💖", "🌸", "★", "✨", "💐"];
+      const el = document.createElement("div");
+      el.className = "rain-item";
+      el.textContent = items[Math.floor(Math.random() * items.length)];
+      el.style.left = Math.random() * 92 + "vw";
+      el.style.fontSize = (16 + Math.random() * 14) + "px";
+      el.style.color = Math.random() > 0.5 ? "#ff006e" : "#ffbe0b";
+      el.style.animationDuration = (2.2 + Math.random() * 2.2) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function chaosDodge(e) {
+      if (e) e.preventDefault();
+      dodges++;
+      dodgeCounter.textContent = `DODGES: ${dodges}`;
+
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+
+      if (!escaped) {
+        escaped = true;
+        const rect = noBtn.getBoundingClientRect();
+        noPlaceholder.style.display = "block";
+        document.body.appendChild(noBtn);
+        noBtn.style.position = "fixed";
+        noBtn.style.left = Math.max(12, Math.min(vw - rect.width - 12, rect.left)) + "px";
+        noBtn.style.top = Math.max(12, Math.min(vh - rect.height - 12, rect.top)) + "px";
+      }
+
+      const maxScale = vw < 480 ? 1.55 : 2.0;
+      if (yesScale < maxScale) {
+        yesScale += 0.08;
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+
+      noBtn.textContent = funnyTexts[dodges % funnyTexts.length];
+      if (dodges % 2 === 0) {
+        subtext.textContent = subMessages[Math.floor(dodges / 2) % subMessages.length];
+      }
+
+      const shapes = [
+        { radius: "0px", scaleX: 0.85, scaleY: 0.85, rot: -10 },
+        { radius: "50%", scaleX: 1.05, scaleY: 0.85, rot: 12 },
+        { radius: "16px 0 16px 0", scaleX: 0.8, scaleY: 1.1, rot: -14 },
+        { radius: "0px", scaleX: 1.1, scaleY: 0.75, rot: 8 },
+        { radius: "10px", scaleX: 0.9, scaleY: 0.9, rot: 180 }
+      ];
+      const shape = shapes[dodges % shapes.length];
+      noBtn.style.borderRadius = shape.radius;
+      noBtn.style.transform = `scale(${shape.scaleX}, ${shape.scaleY}) rotate(${shape.rot}deg)`;
+
+      // Strictly clamp inside visible phone/tablet viewport
+      const marginX = 20;
+      const marginTop = 24;
+      const marginBottom = 64;
+      const btnW = Math.min(noBtn.offsetWidth || 95, vw - marginX * 2);
+      const btnH = noBtn.offsetHeight || 46;
+
+      const minX = marginX;
+      const maxX = Math.max(minX, vw - btnW - marginX);
+      const minY = marginTop;
+      const maxY = Math.max(minY, vh - btnH - marginBottom);
+
+      const nextX = Math.floor(minX + Math.random() * (maxX - minX));
+      const nextY = Math.floor(minY + Math.random() * (maxY - minY));
+
+      spawnBurst(nextX + btnW / 2, nextY + btnH / 2, 8);
+      noBtn.style.left = `${nextX}px`;
+      noBtn.style.top = `${nextY}px`;
+    }
+
+    noBtn.addEventListener("mouseenter", chaosDodge);
+    noBtn.addEventListener("mousedown", chaosDodge);
+    noBtn.addEventListener("click", chaosDodge);
+    noBtn.addEventListener("touchstart", chaosDodge, { passive: false });
+
+    yesBtn.addEventListener("click", () => {
+      noBtn.remove();
+      askScreen.style.display = "none";
+      victoryScreen.style.display = "block";
+      finalDodges.textContent = dodges;
+      questLabel.textContent = "★ MAX LOVE ★";
+      dodgeCounter.textContent = "YES!! ♥";
+
+      flashOverlay.classList.add("flash-active");
+      document.body.classList.add("celebrate");
+
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+
+      spawnBurst(vw / 2, vh / 2, 40);
+
+      let bursts = 0;
+      const fireworkInterval = setInterval(() => {
+        const rx = 25 + Math.random() * (vw - 50);
+        const ry = 25 + Math.random() * (vh * 0.75);
+        spawnBurst(rx, ry, 20);
+        bursts++;
+        if (bursts > 40) clearInterval(fireworkInterval);
+      }, 170);
+
+      setInterval(spawnCelebrationRain, 130);
+    });
+  </script>
+</body>
+</html>
